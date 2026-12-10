@@ -3,7 +3,13 @@
 This pipeline downloads county asthma estimates (CDC PLACES) and county air quality summaries (EPA AirData), loads them into a SQLite database, cleans them, links them by county FIPS code, and checks the result. The dashboard and the R analysis both read from the finished database.
 
 ## Setup (once)
-
+Choose the directory where you would like to clone the repo within your local file system. For example, to clone the repo to the Desktop folder, type the following into your terminal.
+```
+cd ~/Desktop
+git clone https://github.com/mateen-o/County-Asthma-AQI-Pipeline.git
+cd County-Asthma-AQI-Pipeline
+```
+Then, type the following to activate the environment for the data pipeline and visuals notebook file.
 ```
 conda env create -f environment.yml
 conda activate asthma-air-quality
