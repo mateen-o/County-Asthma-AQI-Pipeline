@@ -4,17 +4,9 @@ This file records how our team used generative AI on this project. Each team mem
 
 ## Our approach
 
-In our proposal we planned to use AI mainly to debug, explain errors, and help choose libraries. In practice we also used it to draft files and guide coding in SQL, which we then ran, tested and checked on their own machine. Each entry below says exactly what the AI produced and what the team member did, so the split is clear.
-
-
-## How to add an entry
-
-1. Add your entry under your own name only. Editing only your own section avoids git merge conflicts.
-2. Add one entry per work session, newest at the bottom, copying the template at the end of this file.
-3. Be specific about what the AI wrote versus what you wrote, decided or checked yourself.  (When you are done delete this section for the final submission)
+In our proposal we planned to use AI mainly to debug, explain errors, and help choose libraries. In practice we also used it to draft files and guide coding in SQL, which we then ran, tested and checked on our own machines. Each entry below says exactly what the AI produced and what the team member did, so the split is clear.
 
 ---
-
 
 ## Abdulmateen Oyediran: Data pipeline, database schema, and validation
 
@@ -22,9 +14,8 @@ In our proposal we planned to use AI mainly to debug, explain errors, and help c
 
 #### Tools used
 
-- Claude (Anthropic), in the Claude app.
+- Claude (Anthropic), in the Claude app. Model: Claude Opus 5.5.
 - GitHub Copilot in VS Code.
-- Claude model: OPus 5.5
 
 #### What I asked for
 
@@ -40,9 +31,9 @@ In our proposal we planned to use AI mainly to debug, explain errors, and help c
   - PLACES had no 2023 asthma estimates for Kentucky and Pennsylvania.
   - PLACES used Connecticut's new planning regions.
 - Diagnoses of setup and coding errors, including:
-  - A PostgreSQL authentication failure associated with a separate local PostgreSQL installation using port 5432.
+  - A PostgreSQL authentication failure caused by a separate local PostgreSQL installation using port 5432.
   - A Python indentation error.
-- Checked my drafts of of the following pipeline files:
+- Checks of my drafts of the following pipeline files:
   - `scripts/database_connection.py`
   - `scripts/download_raw_data.py`
   - `scripts/load_raw_data.py`
@@ -54,13 +45,13 @@ In our proposal we planned to use AI mainly to debug, explain errors, and help c
   - `sql/02_create_clean_tables.sql`
   - `sql/03_create_analysis_table.sql`
 - A summary of the data-profile results and options for handling Connecticut, counties with short monitoring years, and the selection of county-level health measures.
-- Initial drafts of the pipeline section of `README.md` and the AI-use documentation in `AI-USAGE.md`.
-- Corrections to several lines of codes and word choices in comments`.
-- Coding suggestions in VS Code and assistance drafting headers for my scripts.
+- Initial drafts of the pipeline section of `README.md` and of this file.
+- Corrections to several lines of code and word choices in comments.
+- Coding suggestions in VS Code and help drafting headers for my scripts.
 
 #### What I did myself
 
-- Built and assembled the working pipeline in my local project, creating the Python and SQL files and which was then given to Claude to check my work.
+- Built and assembled the working pipeline in my local project, creating the Python and SQL files and then giving them to Claude to check my work.
 - Wrote and revised Python and SQL with AI guidance, rather than treating the generated drafts as finished deliverables.
 - Ran every command and script on my own machine, worked through setup and execution problems, and reran the pipeline to check whether the changes resolved them.
 - Managed the local development setup and made the final decision to switch from PostgreSQL to SQLite after encountering database setup and connection problems.
@@ -100,4 +91,26 @@ In our proposal we planned to use AI mainly to debug, explain errors, and help c
 - `environment.yml`
 - `.gitignore`
 - `README.md`
-- `AI-USAGE.md`
+- `AI_USAGE.md`
+
+### 2026-12-13: Aligning the repository with the final report
+
+#### Tools used
+
+- Claude (Anthropic), in the Claude app. Model: Claude Opus 5.5.
+
+#### What I asked for
+
+- A review of the team's final report draft against the PUBH 6854 rubric.
+- A check of this repository against what the report says.
+
+
+## Ethan Dula: Statistical analysis (R)
+
+[Ethan: add your entries. For each session, list the tools and model, what you asked for, what the AI produced, what you did yourself, and how you checked it. If you used no AI, say so.]
+
+---
+
+## Kathleen Lane: Visualizations
+
+[Kathleen: add your entries. For each session, list the tools and model, what you asked for, what the AI produced, what you did yourself, and how you checked it. If you used no AI, say so.]
