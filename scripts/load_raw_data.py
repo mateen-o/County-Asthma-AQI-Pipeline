@@ -1,4 +1,4 @@
-"""This script is intended to create the raw tables in the SQLite database and fill them with data from the CSV and Excel files in the raw_data folder."""
+"""This script is intended to create the raw tables in the SQLite database and fill them with data from the CSV files in the raw_data folder."""
 
 from pathlib import Path
 import pandas as pd
@@ -24,22 +24,6 @@ files_to_load = [
     ("daily_aqi_by_county_2022.zip", "raw_epa_daily_aqi_by_county", daily_aqi_column_names),
 ]
 
-# SAIPE is an Excel file whose column names repeat ("90% CI Lower Bound" appears ten times), so a dictionary can't hold the mapping
-# Instead, each pair is (column name in the file, database column name), in the file's left-to-right order
-saipe_file_name = "saipe_2023_state_and_county.xls"
-saipe_column_names = [
-    ("State FIPS Code", "state_fips_code"), ("County FIPS Code", "county_fips_code"), ("Postal Code", "postal_code"), ("Name", "area_name"),
-    ("Poverty Estimate, All Ages", "poverty_count_all_ages"), ("90% CI Lower Bound", "poverty_count_all_ages_lower_90"), ("90% CI Upper Bound", "poverty_count_all_ages_upper_90"),
-    ("Poverty Percent, All Ages", "poverty_percent_all_ages"), ("90% CI Lower Bound", "poverty_percent_all_ages_lower_90"), ("90% CI Upper Bound", "poverty_percent_all_ages_upper_90"),
-    ("Poverty Estimate, Age 0-17", "poverty_count_age_0_17"), ("90% CI Lower Bound", "poverty_count_age_0_17_lower_90"), ("90% CI Upper Bound", "poverty_count_age_0_17_upper_90"),
-    ("Poverty Percent, Age 0-17", "poverty_percent_age_0_17"), ("90% CI Lower Bound", "poverty_percent_age_0_17_lower_90"), ("90% CI Upper Bound", "poverty_percent_age_0_17_upper_90"),
-    ("Poverty Estimate, Age 5-17 in Families", "poverty_count_age_5_17_in_families"), ("90% CI Lower Bound", "poverty_count_age_5_17_in_families_lower_90"), ("90% CI Upper Bound", "poverty_count_age_5_17_in_families_upper_90"),
-    ("Poverty Percent, Age 5-17 in Families", "poverty_percent_age_5_17_in_families"), ("90% CI Lower Bound", "poverty_percent_age_5_17_in_families_lower_90"), ("90% CI Upper Bound", "poverty_percent_age_5_17_in_families_upper_90"),
-    ("Median Household Income", "median_household_income"), ("90% CI Lower Bound", "median_household_income_lower_90"), ("90% CI Upper Bound", "median_household_income_upper_90"),
-    ("Poverty Estimate, Age 0-4", "poverty_count_age_0_4"), ("90% CI Lower Bound", "poverty_count_age_0_4_lower_90"), ("90% CI Upper Bound", "poverty_count_age_0_4_upper_90"),
-    ("Poverty Percent, Age 0-4", "poverty_percent_age_0_4"), ("90% CI Lower Bound", "poverty_percent_age_0_4_lower_90"), ("90% CI Upper Bound", "poverty_percent_age_0_4_upper_90"),
-]
-
 
 def create_raw_tables(database_connection):
     # Keep the table design in a .sql file rather than inside Python, so teammates can read the schema on its own
@@ -60,24 +44,6 @@ def load_one_file(database_connection, raw_file_name, raw_table_name, column_nam
     return len(raw_file_table)
 
 
-def load_saipe_file(database_connection):
-    # header=None reads the title rows as ordinary rows, so we can check the real header row ourselves
-    # dtype=str keeps FIPS codes like 01 and 001 as text with their leading zeros, and stores every value exactly as published
-    saipe_whole_sheet = pd.read_excel(raw_data_folder / saipe_file_name, header=None, dtype=str, engine="calamine")
-    # The fourth row (index 3) holds the column names; the three rows above are a title, a source note and group labels
-    saipe_header_row = [str(header_cell).strip() for header_cell in saipe_whole_sheet.iloc[3]]
-    expected_header_row = [file_column_name for file_column_name, database_column_name in saipe_column_names]
-    # Stop if the Census Bureau changed its columns, because loading would otherwise put values under the wrong names
-    if saipe_header_row != expected_header_row:
-        raise ValueError(f"{saipe_file_name} columns don't match what this script expects: {saipe_header_row}")
-    saipe_data_rows = saipe_whole_sheet.iloc[4:].copy()
-    saipe_data_rows.columns = [database_column_name for file_column_name, database_column_name in saipe_column_names]
-    saipe_data_rows["source_file_name"] = saipe_file_name
-    # Append into the table the schema already created, so the database keeps our column types instead of pandas inventing its own
-    saipe_data_rows.to_sql("raw_saipe_county", database_connection, if_exists="append", index=False, chunksize=10_000)
-    return len(saipe_data_rows)
-
-
 def main():
     database_connection = get_database_connection()
     create_raw_tables(database_connection)
@@ -86,10 +52,6 @@ def main():
         # Counts what actually landed in the database for this file, to confirm nothing was dropped on the way in
         rows_in_database = database_connection.execute(f"SELECT COUNT(*) FROM {raw_table_name} WHERE source_file_name = ?", (raw_file_name,)).fetchone()[0]
         print(f"{raw_file_name}: {rows_in_file:,} rows in file, {rows_in_database:,} rows in {raw_table_name}")
-    rows_in_saipe_file = load_saipe_file(database_connection)
-    # Same check as the CSV files: confirm every row from the SAIPE file landed in the database
-    rows_in_saipe_table = database_connection.execute("SELECT COUNT(*) FROM raw_saipe_county WHERE source_file_name = ?", (saipe_file_name,)).fetchone()[0]
-    print(f"{saipe_file_name}: {rows_in_saipe_file:,} rows in file, {rows_in_saipe_table:,} rows in raw_saipe_county")
     database_connection.commit()
     database_connection.close()
 
