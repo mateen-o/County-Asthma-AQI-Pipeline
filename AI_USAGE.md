@@ -4,7 +4,7 @@ This file records how our team used generative AI on this project. Each team mem
 
 ## Our approach
 
-In our proposal we planned to use AI mainly to debug, explain errors, and help choose libraries. In practice we also used it to draft files and guide coding in SQL, which we then ran, tested and checked on our own machines. Each entry below says exactly what the AI produced and what the team member did, so the split is clear.
+In our proposal we planned to use AI mainly to debug, explain errors, and help choose libraries. In practice we also used it to draft files and guide coding in SQL and Python, which we then ran, tested and checked on our own machines. Each entry below says exactly what the AI produced and what the team member did, so the split is clear.
 
 ---
 
@@ -113,4 +113,130 @@ In our proposal we planned to use AI mainly to debug, explain errors, and help c
 
 ## Kathleen Lane: Visualizations
 
-[Kathleen: add your entries. For each session, list the tools and model, what you asked for, what the AI produced, what you did yourself, and how you checked it. If you used no AI, say so.]
+### 2026-12-1: Fixing a Choropleth Display Error
+
+#### Tools used
+I used Claude Sonnet 5.5.
+
+#### What I asked for
+While creating the code for my choropleth visuals, I ran into the following error:
+```
+ValueError                                Traceback (most recent call last)
+Cell In[28], line 11
+      7     color_continuous_scale="Viridis",
+      8     title="U.S. State Map",
+      9 )
+     10 
+---> 11 fig.show()
+
+File ~/miniforge3/envs/asthma-air-quality/lib/python3.12/site-packages/plotly/basedatatypes.py:3420, in BaseFigure.show(self, *args, **kwargs)
+   3387 """
+   3388 Show a figure using either the default renderer(s) or the renderer(s)
+   3389 specified by the renderer argument
+   (...)   3416 None
+   3417 """
+   3418 import plotly.io as pio
+-> 3420 return pio.show(self, *args, **kwargs)
+
+File ~/miniforge3/envs/asthma-air-quality/lib/python3.12/site-packages/plotly/io/_renderers.py:415, in show(fig, renderer, validate, **kwargs)
+    410     raise ValueError(
+    411         "Mime type rendering requires ipython but it is not installed"
+    412     )
+    414 if not nbformat or Version(nbformat.__version__) < Version("4.2.0"):
+--> 415     raise ValueError(
+    416         "Mime type rendering requires nbformat>=4.2.0 but it is not installed"
+    417     )
+    419 display_jupyter_version_warnings()
+    421 ipython_display.display(bundle, raw=True)
+
+ValueError: Mime type rendering requires nbformat>=4.2.0 but it is not installed
+```
+I pasted this error into AI with the prompt, "Help me solve this error."
+
+#### What the AI produced
+This error just means the nbformat package is missing (or too old) in your asthma-air-quality environment. Plotly needs it to render figures inline in Jupyter/VS Code notebooks.
+
+Fix: install it into that conda environment. In a terminal:
+```
+conda activate asthma-air-quality
+conda install -c conda-forge "nbformat>=4.2.0"
+```
+
+#### What I did myself
+I made sure the kernel in Visual Studio Code was set to the `asthma-air-quality` environment. Then I pasted the conda install code into the Visual Studio Code terminal and installed nbformat in the environment. I then ran into the same error when running all cells in my notebook again. I figured out I needed to restart the kernel before running all cells for the nbformat install to work.
+
+### 2026-12-6: Editing Choropleth Display
+
+#### Tools used
+I used Claude Sonnet 5.5.
+
+#### What I asked for
+I was unable to find how to change the dimensions of the display or change the title of the legend in the choropleth function documentation. So, I gave Claude the following prompt: 
+
+"How can I edit this code to change the dimensions of the visualizations and change the title of the legend?"
+```
+fig = px.choropleth(
+    state_analysis_table,
+    locations="state_abbreviation",          # Two-letter state abbreviations
+    locationmode="USA-states", # Built-in U.S. state boundaries
+    color="median_aqi",             # Column used to shade each state
+    scope="usa",               # Zooms and frames the map to the U.S.
+    color_continuous_scale="Viridis",
+    title="Median AQI by State (2023)",
+)
+
+fig.show()
+```
+#### What the AI produced
+AI suggested using the labels, width, and height arguments within the function:
+
+```
+labels={"median_aqi": "Median AQI"},
+width=1000,
+height=600
+```
+
+#### Follow Up
+I realized that simply changing the dimensions was just making the white space around the choropleth image larger, rather than increasing the size of the map visual itself. I followed up, asking, "Is there a way to increase the size of the map within the figure? I think changing the figure size is only changing the surrounding white space."
+
+#### What the AI produced
+Claude gave me a few suggestions but I wanted to go with the simplest. I used the following advice:
+```
+The continental U.S. is roughly 1.6x wider than tall, so a figure near that ratio leaves little empty space. For example, width=1000, height=625. If your figure is much wider than that, the map is limited by height and you'll see extra space on the sides. If it's much taller, you'll see extra space above and below.
+```
+#### Follow Up
+I then wanted to be able to put the Titles of the Maps in the Center of the Visualization, as the default is the left side of the visual. I asked, "How to put title in the middle of the visual?"
+
+#### What the AI produced
+AI gave me the following code, which I integrated into my code:
+```
+fig.update_layout(
+    title=dict(
+        text="Median AQI by State (2023)",
+        x=0.5,
+        xanchor="center",
+    )
+)
+```
+
+#### Final Follow Up
+I wanted to add values to the state-level choropleths. I asked Claude, "How can I add text overlays for state labels?"
+
+#### What the AI produced
+I incorporated the following code into mine, changing the chosen text column to `average_asthma_age_adjusted_percent` for the asthma visual.
+```
+fig.add_trace(
+    go.Scattergeo(
+        locations=state_analysis_table["state_abbreviation"],
+        locationmode="USA-states",
+        text=state_analysis_table["median_aqi"].round(0).astype(int),
+        mode="text",
+        textfont=dict(size=9, color="white"),
+        hoverinfo="skip",
+        showlegend=False,
+    )
+)
+```
+
+#### Note
+I did not end up using AI as much as I anticipated. Instead, I relied on reading various function documentation! 
