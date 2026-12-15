@@ -56,6 +56,64 @@ The county maps use the Census cartographic boundary file `cb_2023_us_county_20m
 
 Saving PNG files uses Kaleido, which needs Google Chrome. If `write_image` says Chrome is missing, run `plotly_get_chrome` once in the activated environment.
 
+## 4. Run the statistical analysis in R
+
+The statistical analysis was developed using R version 4.6.1. Before running the analysis, build the database and set the R working directory to the root of the repository.
+
+### Method 1: Restore the R environment using renv
+
+If `renv` is not already installed, install it using the following command:
+
+```r
+install.packages("renv")
+```
+
+Initialize the R project environment using the following command, which sets up an isolated environment for managing project-specific packages:
+
+```r
+renv::init()
+```
+
+Select option 1 to restore the package versions and dependencies recorded in `renv.lock`.
+
+After R restarts, run the following command to load the project-specific environment so that R uses the packages installed in that environment rather than the regular R library:
+
+```r
+renv::load(project = getwd())
+```
+
+Run the following command to execute the statistical analysis script and display the commands and results in the R console:
+
+```r
+source("asthma_analysis.R", echo = TRUE)
+```
+
+### Method 2: Install the required packages directly
+
+Alternatively, or if package restoration or loading fails, start a regular R session outside the isolated renv environment and set the working directory to the repository root.
+
+If you need to install a missing package, use the following command format, replacing `package_name` with the name of the required package:
+
+```r
+install.packages("package_name")
+```
+
+The statistical analysis requires `DBI` and `RSQLite`, which allow R to connect to and retrieve data from the SQLite database. If both packages need to be installed, use the following command:
+
+```r
+install.packages(c("DBI", "RSQLite"))
+```
+
+If RStudio prompts you to install additional required packages, follow the installation prompts. 
+
+Run the following command to execute the statistical analysis script and display the commands and results in the R console:
+
+```r
+source("asthma_analysis.R", echo = TRUE)
+```
+
+The `renv.lock` file records the package versions and dependencies used in the original analysis to support reproducibility. Method 2 may install different package versions. 
+
 ## Repository layout
 
 | Path | What it is |
@@ -69,6 +127,8 @@ Saving PNG files uses Kaleido, which needs Google Chrome. If `write_image` says 
 | `scripts/database_connection.py` | Shared helper that opens the database |
 | `sql/` | Raw table definitions, cleaning rules, and the analysis table |
 | `Visuals/visuals.ipynb` | Maps, scatterplots, and top and bottom five tables |
+| `asthma_analysis.R` | Statistical analysis in R |
+| `renv.lock` | R package versions and dependencies |
 | `data/county_boundaries/` | Census county boundary shapefile for the county maps |
 | `environment.yml` | The conda environment |
 | `AI_USAGE.md` | How each team member used AI |
