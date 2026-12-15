@@ -107,7 +107,47 @@ In our proposal we planned to use AI mainly to debug, explain errors, and help c
 
 ## Ethan Dula: Statistical analysis (R)
 
-[Ethan: add your entries. For each session, list the tools and model, what you asked for, what the AI produced, what you did yourself, and how you checked it. If you used no AI, say so.]
+### Tools and model
+
+- ChatGPT (OpenAI): Model GPT-6.2
+- Dates of use: Approximately December 1-14, 2026
+
+### What I asked it
+
+- Guidance on accessing the SQLite database in R and conducting statistical analyses.
+- Assistance with reviewing R code, interpreting statistical results, and understanding methodological limitations.
+- Feedback on the statistical analysis sections of the report and presentation.
+- Guidance on reproducibility, package management, and project documentation.
+
+### What the AI produced
+
+- R code suggestions and explanations of statistical methods.
+- Suggestions for interpreting and presenting statistical results.
+- Feedback on the R analysis script, report, and presentation.
+- Instructions for using renv and troubleshooting package-related errors.
+- Helped revise the `README.md` and `AI_USAGE.md` documentation.
+
+### What I did myself
+
+- Built the database locally and developed and revised the R analysis script with AI guidance.
+- Conducted all statistical analyses in RStudio on my own computer.
+- Made final analytical decisions in coordination with the group.
+- Prepared and finalized the statistical analysis sections of the report and presentation.
+- Created the `renv.lock` file and manually uploaded the R files and updated the documentation on GitHub.
+
+### How I checked it
+
+- Reviewed the suggested R code and tested it locally.
+- Verified sample sizes, missing values, descriptive statistics, and regression results.
+- Checked whether the R output matched the statistical results presented in the report.
+- Verified the required R packages and their versions.
+- Conducted local reproducibility tests and requested additional testing from group members. Package loading in the isolated environment was limited by Windows security restrictions.
+
+### Files affected
+- `asthma_analysis.R`
+- `renv.lock`
+- `README.md`
+- `AI_USAGE.md`
 
 ---
 
